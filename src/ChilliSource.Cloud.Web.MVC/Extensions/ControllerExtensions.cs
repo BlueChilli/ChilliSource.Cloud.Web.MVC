@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿#if NET_4X
+using System.IO;
 using System.Web.Mvc;
 
 namespace ChilliSource.Cloud.Web.MVC
@@ -32,3 +33,4 @@ namespace ChilliSource.Cloud.Web.MVC
         }
     }
 }
+#endif

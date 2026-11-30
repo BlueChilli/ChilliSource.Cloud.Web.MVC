@@ -1,5 +1,5 @@
-﻿
-using ChilliSource.Core.Extensions; using ChilliSource.Cloud.Core;
+﻿using ChilliSource.Core.Extensions;
+using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Web;
 using System;
 using System.Collections.Generic;
@@ -8,14 +8,27 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Web;
+
+#if NET_4X
 using System.Web.Mvc;
 using System.Web.Mvc.Html;
 using System.Web.Routing;
+#else
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.DataProtection;
+#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
+#if NET_4X
     public static partial class HtmlHelperExtensions
     {
+
         //@{
         //    var navTabs = new List<NavTabItem>();
         //    navTabs.Add(new NavTabItem() { Action = "Details", LinkText = "Occupancy", Icon = "icon-list" });
@@ -30,15 +43,15 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="items">The list of NavTabItem.</param>
         /// <param name="menuOptions">Tab options defined by NavMenuOptions</param>
         /// <returns>An HTML string for responsive tabs.</returns>
-        public static MvcHtmlString NavTabResponsive(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions)
+        public static IHtmlContent NavTabResponsive(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions)
         {
             menuOptions.NavCssClasses = "visible-desktop";
-            var result = NavTabs(htmlHelper, items, menuOptions).ToHtmlString() + Environment.NewLine;
+            var result = NavTabs(htmlHelper, items, menuOptions).AppendLine();
 
             menuOptions.NavCssClasses = "hidden-desktop";
-            result += NavPills(htmlHelper, items, menuOptions).ToHtmlString();
+            result = result.Append(NavPills(htmlHelper, items, menuOptions));
 
-            return MvcHtmlString.Create(result);
+            return result;
         }
 
         /// <summary>
@@ -48,20 +61,21 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="items">The list of NavTabItem.</param>
         /// <param name="menuOptions">Tab options defined by NavMenuOptions</param>
         /// <returns>An HTML string for navigation tabs.</returns>
-        public static MvcHtmlString NavTabs(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions = null)
+        public static IHtmlContent NavTabs(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions = null)
         {
             if (menuOptions == null) menuOptions = new NavMenuOptions();
             NavTabSetDefaults(items, menuOptions);
 
-            var result = String.Format(@"<ul class=""nav nav-tabs {0}"">", menuOptions.NavCssClasses);
+            var result = MvcHtmlStringCompatibility.Empty();
+            result = result.Append(String.Format(@"<ul class=""nav nav-tabs {0}"">", menuOptions.NavCssClasses));
 
             foreach (var item in items)
             {
-                result += NavTabItemMaker(htmlHelper, item, menuOptions);
+                result = result.Append(NavTabItemMaker(htmlHelper, item, menuOptions));
             }
-            result += "</ul>";
+            result = result.Append("</ul>");
 
-            return MvcHtmlString.Create(result);
+            return result;
         }
 
         /// <summary>
@@ -71,20 +85,21 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="items">The list of NavTabItem.</param>
         /// <param name="menuOptions">Tab options defined by NavMenuOptions</param>
         /// <returns>An HTML string for navigation pills.</returns>
-        public static MvcHtmlString NavPills(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions = null)
+        public static IHtmlContent NavPills(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions menuOptions = null)
         {
             if (menuOptions == null) menuOptions = new NavMenuOptions();
             NavTabSetDefaults(items, menuOptions);
 
-            var result = String.Format(@"<ul class=""nav nav-pills {0}"">", menuOptions.NavCssClasses);
+            var result = MvcHtmlStringCompatibility.Empty();
+            result = result.Append(String.Format(@"<ul class=""nav nav-pills {0}"">", menuOptions.NavCssClasses));
 
             foreach (var item in items)
             {
-                result += NavTabItemMaker(htmlHelper, item, menuOptions, reverseIcon: true);
+                result = result.Append(NavTabItemMaker(htmlHelper, item, menuOptions, reverseIcon: true));
             }
-            result += "</ul>";
+            result = result.Append("</ul>");
 
-            return MvcHtmlString.Create(result);
+            return result;
         }
 
         private static void NavTabSetDefaults(List<NavTabItem> items, NavMenuOptions menuOptions)
@@ -97,9 +112,9 @@ namespace ChilliSource.Cloud.Web.MVC
             }
         }
 
-        private static string NavTabItemMaker(this HtmlHelper htmlHelper, NavTabItem item, NavMenuOptions menuOptions, bool reverseIcon = false)
+        private static IHtmlContent NavTabItemMaker(this HtmlHelper htmlHelper, NavTabItem item, NavMenuOptions menuOptions, bool reverseIcon = false)
         {
-            var urlHelper = new UrlHelper(htmlHelper.ViewContext.RequestContext);
+            var urlHelper = htmlHelper.GetUrlHelper();
 
             var url = urlHelper.DefaultAction(item.Action, item.Controller, item.Area, item.RouteName, null, item.RouteValues);
 
@@ -129,19 +144,19 @@ namespace ChilliSource.Cloud.Web.MVC
                 if (reverseIcon && isActive) item.Icon += " icon-white";
             }
 
-            var anchorTag = "";
+            var anchorTag = MvcHtmlStringCompatibility.Empty();
             if (menuOptions.IsAjax)
             {
-                anchorTag = HtmlHelperExtensions.LinkAjax(urlHelper, menuOptions.AjaxTarget, item.Action, item.Controller, item.Area, item.RouteName, "", item.RouteValues, item.LinkText, "", item.Icon, customOnAjaxStart: @"$.onNavTabStart(this);").ToHtmlString();
+                anchorTag = HtmlHelperExtensions.LinkAjax(urlHelper, menuOptions.AjaxTarget, item.Action, item.Controller, item.Area, item.RouteName, "", item.RouteValues, item.LinkText, "", item.Icon, customOnAjaxStart: @"$.onNavTabStart(this);");
             }
             else
             {
-                anchorTag = HtmlHelperExtensions.Link(urlHelper, item.Action, item.Controller, item.Area, item.RouteName, "", item.RouteValues, item.LinkText, "", item.Icon).ToHtmlString();
+                anchorTag = HtmlHelperExtensions.Link(urlHelper, item.Action, item.Controller, item.Area, item.RouteName, "", item.RouteValues, item.LinkText, "", item.Icon);
             }
 
-            liTag.InnerHtml = anchorTag.ToString();
+            liTag.SetInnerHtml(anchorTag);
 
-            return liTag.ToString();
+            return liTag.AsHtmlContent();
         }
 
         /// <summary>
@@ -151,31 +166,32 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="items">The list of NavTabItem.</param>
         /// <param name="menuOptions">Tab options defined by NavMenuOptions</param>
         /// <returns>An HTML string for the active navigation tab.</returns>
-        public static MvcHtmlString NavActiveAction(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions navOptions = null)
+        public static IHtmlContent NavActiveAction(this HtmlHelper htmlHelper, List<NavTabItem> items, NavMenuOptions navOptions = null)
         {
-            if (items == null || items.Count == 0) return MvcHtmlString.Empty;
+            if (items == null || items.Count == 0) return MvcHtmlStringCompatibility.Empty();
             if (navOptions == null) navOptions = new NavMenuOptions();
             var item = items.Where(i => i.IsActive).First();
 
             if (navOptions.IsAjax)
             {
-                var urlHelper = new UrlHelper(htmlHelper.ViewContext.RequestContext);
+                var urlHelper = htmlHelper.GetUrlHelper();
                 var url = urlHelper.DefaultAction(item.Action, item.Controller, item.Area, item.RouteName, null, navOptions.RouteValues);
-                return MvcHtmlString.Empty.Format("$('#{0}').load('{1}');", navOptions.AjaxTarget, url);
+                return MvcHtmlStringCompatibility.Empty().AppendFormat("$('#{0}').load('{1}');", navOptions.AjaxTarget, url);
             }
             else
             {
                 if (item.RouteValues is RouteValueDictionary)
                 {
-                    return htmlHelper.Action(item.Action, item.Controller, item.RouteValues as RouteValueDictionary);
+                    return htmlHelper.Action(item.Action, item.Controller, item.RouteValues as RouteValueDictionary).AsHtmlContent();
                 }
                 else
                 {
-                    return htmlHelper.Action(item.Action, item.Controller, item.RouteValues);
+                    return htmlHelper.Action(item.Action, item.Controller, item.RouteValues).AsHtmlContent();
                 }
             }
         }
     }
+#endif
 
     /// <summary>
     /// Represents options of the navigation menu.
@@ -300,6 +316,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// </summary>
         public bool IsActive { get; set; }       // For default when using Ajax menus
 
+#if NET_4X
         /// <summary>
         /// Sets the navigation tab to active.
         /// </summary>
@@ -308,7 +325,7 @@ namespace ChilliSource.Cloud.Web.MVC
         public static void SetActive(List<NavTabItem> items, int defaultIndex = 0)
         {
             if (items == null || items.Count == 0) return;
-            var routeValues = MenuBase.GetActiveCommand();
+            var routeValues = MenuNode.GetActiveCommand();
             if (routeValues == null)
             {
                 items[defaultIndex].IsActive = true;
@@ -320,5 +337,6 @@ namespace ChilliSource.Cloud.Web.MVC
             routeValues.Remove("action");
             item.RouteValues = routeValues;
         }
+#endif
     }
 }

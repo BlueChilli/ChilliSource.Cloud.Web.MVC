@@ -1,11 +1,21 @@
-﻿using ChilliSource.Core.Extensions; using ChilliSource.Cloud.Core;
+﻿using ChilliSource.Core.Extensions;
+using ChilliSource.Cloud.Core;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+#if NET_4X
 using System.Web.Mvc;
+#else
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+#endif
+#if NETSTANDARD2_0
+using Microsoft.AspNetCore.Mvc.ViewFeatures.Internal;
+#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -54,13 +64,18 @@ namespace ChilliSource.Cloud.Web.MVC
             {
                 lambdaExpression = Expression.Lambda(((UnaryExpression)lambdaExpression.Body).Operand, lambdaExpression.Parameters);
             }
+#if NETCOREAPP
+            var expressionProvider = new ModelExpressionProvider(new EmptyModelMetadataProvider());
+            string expressionText = expressionProvider.GetExpressionText<TModel, object>((Expression<Func<TModel, object>>)lambdaExpression);
+#else
             string expressionText = ExpressionHelper.GetExpressionText(lambdaExpression);
+#endif
 
             foreach (var msCopy in modelState.ToArray())
             {
                 if (msCopy.Key.Equals(expressionText) || msCopy.Key.StartsWith(expressionText + "."))
                 {
-                    modelState.Remove(msCopy);
+                    modelState.Remove(msCopy.Key);
                 }
             }
         }

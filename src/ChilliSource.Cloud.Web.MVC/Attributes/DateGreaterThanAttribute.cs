@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Reflection;
-using System.Web.Mvc;
 using System.ComponentModel;
-using ChilliSource.Core.Extensions; using ChilliSource.Cloud.Core;
+using ChilliSource.Core.Extensions;
+using ChilliSource.Cloud.Core;
+
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -13,7 +15,8 @@ namespace ChilliSource.Cloud.Web.MVC
     /// Validates that a DateTime field must have a value greater than another DateTime field.
     /// </summary>
     [AttributeUsage(AttributeTargets.Property, AllowMultiple = true)]
-    public class DateGreaterThanAttribute : ValidationAttribute, IClientValidatable
+    public class DateGreaterThanAttribute : ValidationAttribute
+        , IClientModelValidator
     {
         /// <summary>
         /// (Optional) Set this if you want to use the unaltered DisplayName attribute value in the error message
@@ -23,8 +26,6 @@ namespace ChilliSource.Cloud.Web.MVC
         /// Other DateTime field name.
         /// </summary>
         public string OtherProperty { get; private set; }
-
-        private string _OtherPropertyDisplayName { get; set; }
 
         /// <summary>
         /// 
@@ -37,21 +38,11 @@ namespace ChilliSource.Cloud.Web.MVC
             MyProperty = myProperty;
         }
 
-        public override string FormatErrorMessage(string name)
-        {
-            return String.Format("{0} must be greater than {1}", name, _OtherPropertyDisplayName);
-        }
-
         protected override ValidationResult IsValid(object value, ValidationContext validationContext)
         {
             var otherProperty = validationContext.ObjectInstance.GetType().GetProperty(this.OtherProperty);
-
-            if (otherProperty == null) 
+            if (otherProperty == null)
                 return new ValidationResult(String.Format("unknown property {0}", this.OtherProperty));
-
-            var displayAttribute = otherProperty.GetCustomAttribute<DisplayNameAttribute>(true);
-
-            _OtherPropertyDisplayName = displayAttribute != null ? displayAttribute.DisplayName : OtherProperty.ToSentenceCase(true);
 
             if (value == null || !(value is DateTime))
                 return ValidationResult.Success;
@@ -61,31 +52,34 @@ namespace ChilliSource.Cloud.Web.MVC
             if (otherValue == null || !(otherValue is DateTime))
                 return ValidationResult.Success;
 
-            var to = (DateTime) value;
-            var from = (DateTime) otherValue;
+            var to = (DateTime)value;
+            var from = (DateTime)otherValue;
 
             var myProperty = this.MyProperty == null ? null : validationContext.ObjectInstance.GetType().GetProperty(this.MyProperty);
             var myDisplayAttribute = myProperty == null ? null : myProperty.GetCustomAttribute<DisplayNameAttribute>(true);
-            return to < from ? new ValidationResult(FormatErrorMessage(myDisplayAttribute == null ? validationContext.DisplayName.ToSentenceCase(true) : myDisplayAttribute.DisplayName)) : ValidationResult.Success;
+
+            var displayName = myDisplayAttribute == null ? validationContext.DisplayName.ToSentenceCase(true) : myDisplayAttribute.DisplayName;
+            return to < from ? new ValidationResult(GetErrorMessage(displayName, validationContext.ObjectInstance.GetType())) : ValidationResult.Success;
         }
 
-
-        public IEnumerable<ModelClientValidationRule> GetClientValidationRules(ModelMetadata metadata, ControllerContext context)
+        private string GetErrorMessage(string displayName, Type modelType)
         {
-            var otherProperty = metadata.ContainerType.GetProperty(this.OtherProperty);
-            var displayAttribute = otherProperty.GetAttribute<DisplayAttribute>(true);
+            var otherProperty = modelType.GetProperty(this.OtherProperty);
+            if (otherProperty == null)
+                return String.Format("unknown property {0}", this.OtherProperty);
 
-            _OtherPropertyDisplayName = displayAttribute != null ? displayAttribute.GetName() : OtherProperty.ToSentenceCase(true);          
-            var rule = new ModelClientValidationRule()
-                           {
-                               ValidationType = "greaterthan",
-                               ErrorMessage = FormatErrorMessage(metadata.DisplayName)
-                           };
+            var displayAttribute = otherProperty.GetAttribute<DisplayNameAttribute>(true);
 
-            rule.ValidationParameters["other"] = OtherProperty;         
-            yield return rule;
+            var otherPropertyDisplayName = displayAttribute != null ? displayAttribute.DisplayName : OtherProperty.ToSentenceCase(true);
+
+            return String.Format("{0} must be greater than {1}", displayName, otherPropertyDisplayName);
         }
 
-
+        public void AddValidation(ClientModelValidationContext context)
+        {
+            context.Attributes.AddOrSkipIfExists("data-val", "true");
+            context.Attributes.AddOrSkipIfExists("data-val-greaterthan", GetErrorMessage(context.ModelMetadata.DisplayName, context.ModelMetadata.ContainerType));
+            context.Attributes.AddOrSkipIfExists("data-val-greaterthan-other", this.OtherProperty);
+        }
     }
 }

@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Web.Mvc;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -22,9 +23,11 @@ namespace ChilliSource.Cloud.Web.MVC
         /// </summary>
         public string Label { get; set; }
 
-        public void OnMetadataCreated(ModelMetadata metadata)
+        public HtmlString LabelHtml => new HtmlString(Label);
+
+        public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
         {
-            metadata.AdditionalValues["CheckBox"] = true;
+            metadata.AdditionalValues()["CheckBox"] = true;
         }
     }
 }

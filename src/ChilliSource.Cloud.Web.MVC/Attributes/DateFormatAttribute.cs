@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Web.Mvc;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -49,14 +45,18 @@ namespace ChilliSource.Cloud.Web.MVC
             ShowMinute = false;
         }
 
+#if NET_4X
         public void OnMetadataCreated(ModelMetadata metadata)
+#else
+        public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
+#endif
         {
-            metadata.AdditionalValues["DateShowDay"] = ShowDay;
-            metadata.AdditionalValues["DateShowMonth"] = ShowMonth;
-            metadata.AdditionalValues["DateShowYear"] = ShowYear;
-            metadata.AdditionalValues["DateShowHour"] = ShowHour;
-            metadata.AdditionalValues["DateShowMinute"] = ShowMinute;
-            metadata.AdditionalValues["DateShowHelpText"] = ShowHelpText;
+            metadata.AdditionalValues()["DateShowDay"] = ShowDay;
+            metadata.AdditionalValues()["DateShowMonth"] = ShowMonth;
+            metadata.AdditionalValues()["DateShowYear"] = ShowYear;
+            metadata.AdditionalValues()["DateShowHour"] = ShowHour;
+            metadata.AdditionalValues()["DateShowMinute"] = ShowMinute;
+            metadata.AdditionalValues()["DateShowHelpText"] = ShowHelpText;
         }
     }
 }

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Web.Mvc;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -26,11 +26,11 @@ namespace ChilliSource.Cloud.Web.MVC
             TrueText = trueText;
         }
 
-        public void OnMetadataCreated(ModelMetadata metadata)
+        public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
         {
-            metadata.AdditionalValues["ButtonGroup"] = true;
-            if (!String.IsNullOrEmpty(FalseText)) metadata.AdditionalValues["ButtonGroupFalseText"] = FalseText;
-            if (!String.IsNullOrEmpty(FalseText)) metadata.AdditionalValues["ButtonGroupTrueText"] = TrueText;
+            metadata.AdditionalValues()["ButtonGroup"] = true;
+            if (!String.IsNullOrEmpty(FalseText)) metadata.AdditionalValues()["ButtonGroupFalseText"] = FalseText;
+            if (!String.IsNullOrEmpty(FalseText)) metadata.AdditionalValues()["ButtonGroupTrueText"] = TrueText;
         }
     }
 }

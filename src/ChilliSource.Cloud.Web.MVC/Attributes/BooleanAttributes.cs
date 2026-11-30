@@ -4,7 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
+using ChilliSource.Core.Extensions;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -12,21 +13,16 @@ namespace ChilliSource.Cloud.Web.MVC
     /// Validation attribute that demands that a boolean value must be true.
     /// </summary>
     [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
-    public class MustBeTrueAttribute : ValidationAttribute, IClientValidatable
+    public class MustBeTrueAttribute : ValidationAttribute
     {
         public override bool IsValid(object value)
         {
             return value != null && value is bool && (bool)value;
         }
-
-        public IEnumerable<ModelClientValidationRule> GetClientValidationRules(ModelMetadata metadata, ControllerContext context)
+        public void AddValidation(ClientModelValidationContext context)
         {
-            yield return new ModelClientValidationRule()
-            {
-                ErrorMessage = ErrorMessage,
-                ValidationType = "mustbetrue"
-            };
+            context.Attributes.AddOrSkipIfExists("data-val", "true");
+            context.Attributes.AddOrSkipIfExists("data-val-mustbetrue", FormatErrorMessage(context.ModelMetadata.DisplayName));
         }
-
     }
 }

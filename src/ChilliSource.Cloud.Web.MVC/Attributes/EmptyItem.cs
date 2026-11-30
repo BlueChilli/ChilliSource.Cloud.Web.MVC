@@ -1,9 +1,12 @@
-﻿using ChilliSource.Core.Extensions; using ChilliSource.Cloud.Core;
+﻿using ChilliSource.Core.Extensions;
+using ChilliSource.Cloud.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -32,16 +35,23 @@ namespace ChilliSource.Cloud.Web.MVC
             Text = text;
         }
 
-        public void OnMetadataCreated(ModelMetadata metadata)
+        public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
         {
-            metadata.AdditionalValues["EmptyItem-Text"] = Text;
+            metadata.AdditionalValues()["EmptyItem-Text"] = Text;
             if (SkipIfSingleItem)
             {
-                metadata.AdditionalValues["EmptyItem-SkipSingle"] = true;
+                metadata.AdditionalValues()["EmptyItem-SkipSingle"] = true;
             }
         }
 
-        public static IList<SelectListItem> Resolve(ModelMetadata metadata, IEnumerable<SelectListItem> items, IEnumerable<SelectListItem> singleEmptyItem)
+        /// <summary>
+        /// Adds an empty item to a SelectListItem collection when EmptyItemAttribute is present Or the model property type is nullable.
+        /// </summary>
+        /// <param name="metadata">A ModelMetadata instance.</param>
+        /// <param name="items">A SelectListItem collection.</param>
+        /// <param name="singleEmptyItem">SelectListItem to be used when the model property type is nullable.</param>
+        /// <returns></returns>
+        public static IList<SelectListItem> Resolve(ModelMetadata metadata, IEnumerable<SelectListItem> items, IEnumerable<SelectListItem> singleEmptyItem, bool isRequired = false)
         {
             if (items == null) items = ArrayExtensions.EmptyArray<SelectListItem>();
 
@@ -49,7 +59,7 @@ namespace ChilliSource.Cloud.Web.MVC
 
             if (metadata.AdditionalValues.ContainsKey("EmptyItem-Text"))
             {
-                var emptyItem = new[] { new SelectListItem { Text = metadata.AdditionalValues["EmptyItem-Text"].ToString(), Value = "" } };
+                var emptyItem = new[] { new SelectListItem { Text = metadata.AdditionalValues()["EmptyItem-Text"].ToString(), Value = "", Disabled = isRequired, Selected = isRequired } };
                 return emptyItem.Concat(items).ToList();
             }
             else if (metadata.IsNullableValueType)
@@ -61,6 +71,26 @@ namespace ChilliSource.Cloud.Web.MVC
             }
 
             return items.ToList();
+        }
+
+        /// <summary>
+        /// Adds an empty item to a SelectListItem collection only when EmptyItemAttribute is present.
+        /// </summary>
+        /// <param name="metadata">A ModelMetadata instance.</param>
+        /// <param name="items">A SelectListItem collection.</param>
+        /// <returns></returns>
+        public static IList<SelectListItem> Resolve(ModelMetadata metadata, IEnumerable<SelectListItem> items, bool isRequired = false)
+        {
+            if (items == null) items = ArrayExtensions.EmptyArray<SelectListItem>();
+
+            if (!metadata.AdditionalValues().ContainsKey("EmptyItem-Text")
+                || (metadata.AdditionalValues().ContainsKey("EmptyItem-SkipSingle") && items.Count() == 1))
+            {
+                return items.ToList();
+            }
+
+            var emptyItem = new[] { new SelectListItem { Text = metadata.AdditionalValues()["EmptyItem-Text"].ToString(), Value = "", Disabled = isRequired, Selected = isRequired } };
+            return emptyItem.Concat(items).ToList();
         }
     }
 }

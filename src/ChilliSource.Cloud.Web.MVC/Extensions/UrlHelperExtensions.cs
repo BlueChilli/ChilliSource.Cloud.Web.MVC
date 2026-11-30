@@ -1,4 +1,5 @@
-﻿using ChilliSource.Core.Extensions; using ChilliSource.Cloud.Core;
+﻿using ChilliSource.Core.Extensions;
+using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Web;
 using System;
 using System.Collections.Generic;
@@ -6,8 +7,18 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Web;
+
+#if NET_4X
 using System.Web.Mvc;
 using System.Web.Routing;
+#else
+using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.DataProtection;
+#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -16,6 +27,7 @@ namespace ChilliSource.Cloud.Web.MVC
     /// </summary>
     public static class UrlHelperExtensions
     {
+#if NET_4X
         /// <summary>
         /// Creates a new instance from the current HTTP context.
         /// </summary>
@@ -26,7 +38,7 @@ namespace ChilliSource.Cloud.Web.MVC
 
             if (httpContext == null)
             {
-                var request = new HttpRequest("/", GlobalWebConfiguration.Instance.BaseUrl, "");                
+                var request = new HttpRequest("/", GlobalWebConfiguration.Instance.BaseUrl, "");
                 var response = new HttpResponse(new StringWriter());
                 httpContext = new HttpContext(request, response);
             }
@@ -39,38 +51,63 @@ namespace ChilliSource.Cloud.Web.MVC
 
             return url;
         }
+#endif
 
         #region Current
         /// <summary>
         /// Gets action from the HTTP request in the specified System.Web.Mvc.UrlHelper.
         /// </summary>
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
-        /// <returns>A string value of action.</returns>
+        /// <returns>A string value of action.</returns>        
+#if NET_4X
         public static string CurrentAction(this UrlHelper urlHelper)
         {
             return RouteHelper.CurrentAction(urlHelper.RequestContext);
         }
+#else
+        public static string CurrentAction(this IUrlHelper urlHelper)
+        {
+            return RouteHelper.CurrentAction(urlHelper.ActionContext.RouteData.Values);
+        }
+#endif
 
         /// <summary>
         /// Gets controller from the HTTP request in the specified System.Web.Mvc.UrlHelper.
         /// </summary>
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
-        /// <returns>A string value of controller.</returns>
+        /// <returns>A string value of controller.</returns>        
+#if NET_4X
         public static string CurrentController(this UrlHelper urlHelper)
         {
             return RouteHelper.CurrentController(urlHelper.RequestContext);
         }
+#else
+        public static string CurrentController(this IUrlHelper urlHelper)
+        {
+            return RouteHelper.CurrentController(urlHelper.ActionContext.RouteData.Values);
+        }
+#endif
+
 
         /// <summary>
         /// Gets area from the HTTP request in the specified System.Web.Mvc.UrlHelper.
         /// </summary>
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
         /// <returns>A string value of area.</returns>
+#if NET_4X
         public static string CurrentArea(this UrlHelper urlHelper)
         {
             return RouteHelper.CurrentArea(urlHelper.RequestContext);
         }
+#else
+        public static string CurrentArea(this IUrlHelper urlHelper)
+        {
+            return RouteHelper.CurrentArea(urlHelper.ActionContext.RouteData.Values);
+        }
+#endif
 
+
+#if NET_4X
         /// <summary>
         /// Checks if the specified URL or the route data match the URL or route data in the System.Web.Mvc.UrlHelper.
         /// </summary>
@@ -95,16 +132,74 @@ namespace ChilliSource.Cloud.Web.MVC
         }
 
         /// <summary>
+        /// Returns HTML-encoded string of the specified result string when the specified URL is the current URL in System.Web.Mvc.UrlHelper.
+        /// </summary>
+        /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
+        /// <param name="url">The specified URL.</param>
+        /// <param name="resultWhenTrue">An HTML-encoded string.</param>
+        /// <returns>An HTML-encoded string of the specified result string when the specified URL is the current URL in System.Web.Mvc.UrlHelper, otherwise HTML-encoded string of empty string.</returns>
+        public static IHtmlContent WhenIsCurrent(this UrlHelper urlHelper, string url, string resultWhenTrue)
+        {
+            return IsCurrent(urlHelper, url) ? MvcHtmlStringCompatibility.Create(resultWhenTrue) : MvcHtmlStringCompatibility.Empty();
+        }
+#endif
+
+        /// <summary>
         /// Checks if the specified area and controller names are same as area and controller names in System.Web.Mvc.UrlHelper.
         /// </summary>
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
         /// <param name="controller">The specified controller name.</param>
         /// <param name="area">The specified area name.</param>
-        /// <returns>Trhe when the specified area and controller names are same as area and controller names in System.Web.Mvc.UrlHelper, otherwise false.</returns>
+        /// <returns>True when the specified area and controller names are same as area and controller names in System.Web.Mvc.UrlHelper, otherwise false.</returns>
+#if NET_4X
         public static bool IsCurrent(this UrlHelper urlHelper, string controller, string area)
+#else
+        public static bool IsCurrent(this IUrlHelper urlHelper, string controller, string area)
+#endif        
         {
             return IsCurrentArea(urlHelper, area) && IsCurrentController(urlHelper, controller);
         }
+
+#if !NET_4X
+        /// <summary>
+        /// Checks if the route data's area, controller and action names are the same as area, controller and action names in System.Web.Mvc.UrlHelper.
+        /// </summary>
+        /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
+        /// <param name="routeData">The specified route data.</param>
+        /// <returns>True when matching, otherwise false.</returns>
+        public static bool IsCurrent(this IUrlHelper urlHelper, IReadOnlyDictionary<string, object> routeData)
+        {
+            var rvd = new RouteValueDictionary(routeData);
+            var area = RouteHelper.CurrentArea(rvd);
+            var controller = RouteHelper.CurrentController(rvd);
+            var action = RouteHelper.CurrentAction(rvd);
+
+            if (urlHelper.IsCurrentArea(area))
+            {
+                if (urlHelper.IsCurrentController(controller))
+                {
+                    return urlHelper.IsCurrentAction(action);
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if the specified action name is same as area name in System.Web.Mvc.UrlHelper.
+        /// </summary>
+        /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
+        /// <param name="actionName">>The specified action name.</param>
+        /// <returns>True when the specified action name is same as action name in System.Web.Mvc.UrlHelper, otherwise false.</returns>
+        public static bool IsCurrentAction(this IUrlHelper urlHelper, string actionName)
+        {
+            if (actionName == null)
+            {
+                actionName = "";
+            }
+            return actionName.Equals(urlHelper.CurrentAction(), StringComparison.OrdinalIgnoreCase);
+        }
+#endif
 
         /// <summary>
         /// Checks if the specified area name is same as area name in System.Web.Mvc.UrlHelper.
@@ -112,7 +207,11 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
         /// <param name="areaName">>The specified area name.</param>
         /// <returns>True when the specified area name is same as area name in System.Web.Mvc.UrlHelper, otherwise false.</returns>
+#if NET_4X
         public static bool IsCurrentArea(this UrlHelper urlHelper, string areaName)
+#else
+        public static bool IsCurrentArea(this IUrlHelper urlHelper, string areaName)
+#endif        
         {
             if (areaName == null) areaName = "";
             return areaName.Equals(CurrentArea(urlHelper), StringComparison.OrdinalIgnoreCase);
@@ -124,22 +223,14 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
         /// <param name="controller">The specified controller name.</param>
         /// <returns>True when the specified controller name is same as controller name in System.Web.Mvc.UrlHelper, otherwise false.</returns>
+#if NET_4X
         public static bool IsCurrentController(this UrlHelper urlHelper, string controller)
+#else
+        public static bool IsCurrentController(this IUrlHelper urlHelper, string controller)
+#endif        
         {
             if (controller == null) controller = "";
             return controller.Equals(CurrentController(urlHelper), StringComparison.OrdinalIgnoreCase);
-        }
-
-        /// <summary>
-        /// Returns HTML-encoded string of the specified result string when the specified URL is the current URL in System.Web.Mvc.UrlHelper.
-        /// </summary>
-        /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
-        /// <param name="url">The specified URL.</param>
-        /// <param name="resultWhenTrue">An HTML-encoded string.</param>
-        /// <returns>An HTML-encoded string of the specified result string when the specified URL is the current URL in System.Web.Mvc.UrlHelper, otherwise HTML-encoded string of empty string.</returns>
-        public static MvcHtmlString WhenIsCurrent(this UrlHelper urlHelper, string url, string resultWhenTrue)
-        {
-            return IsCurrent(urlHelper, url) ? new MvcHtmlString(resultWhenTrue) : new MvcHtmlString("");
         }
 
         /// <summary>
@@ -149,9 +240,13 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="controller">The specified controller name.</param>
         /// <param name="resultWhenTrue">An HTML-encoded string.</param>
         /// <returns>An HTML-encoded string of the specified result string when the specified controller name is the current controller name in System.Web.Mvc.UrlHelper, otherwise HTML-encoded string of empty string.</returns>
-        public static MvcHtmlString WhenIsCurrentController(this UrlHelper urlHelper, string controller, string resultWhenTrue)
+#if NET_4X
+        public static IHtmlContent WhenIsCurrentController(this UrlHelper urlHelper, string controller, string resultWhenTrue)
+#else
+        public static IHtmlContent WhenIsCurrentController(this IUrlHelper urlHelper, string controller, string resultWhenTrue)
+#endif        
         {
-            return IsCurrentController(urlHelper, controller) ? new MvcHtmlString(resultWhenTrue) : new MvcHtmlString("");
+            return IsCurrentController(urlHelper, controller) ? MvcHtmlStringCompatibility.Create(resultWhenTrue) : MvcHtmlStringCompatibility.Create("");
         }
         #endregion
 
@@ -169,7 +264,11 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="hostName">The host name for the URL.</param>
         /// <param name="fragment">A fragment identifier (%23).</param>
         /// <returns>The fully qualified URL to an action method.</returns>
+#if NET_4X
         public static string DefaultAction(this UrlHelper urlHelper, string actionName, string controllerName = "", string areaName = null, string routeName = "", string id = null, object routeValues = null, string protocol = "", string hostName = "", string fragment = "")
+#else
+        public static string DefaultAction(this IUrlHelper urlHelper, string actionName, string controllerName = "", string areaName = null, string routeName = "", string id = null, object routeValues = null, string protocol = "", string hostName = "", string fragment = "")
+#endif        
         {
             controllerName = controllerName.DefaultTo(urlHelper.CurrentController());
             areaName = (areaName == null) ? urlHelper.CurrentArea() : areaName; //String.Empty will remove area
@@ -194,7 +293,11 @@ namespace ChilliSource.Cloud.Web.MVC
             //default protocol to current protocol if hostname set, but protocol isn't
             if (!String.IsNullOrEmpty(hostName) && String.IsNullOrEmpty(protocol))
             {
+#if NET_4X
                 protocol = urlHelper.RequestContext.HttpContext.Request.Url.Scheme;
+#else
+                protocol = urlHelper.ActionContext.HttpContext.Request.Scheme;
+#endif
             }
 
             if (!String.IsNullOrEmpty(id)) routeValuesDictionary["id"] = id;
@@ -229,7 +332,7 @@ namespace ChilliSource.Cloud.Web.MVC
             return result;
         }
 
-
+#if NET_4X
         /// <summary>
         /// Generates a System.Uri for an action method by using the specified action name, controller name, route values and protocol or generates the System.Uri for the specified route values by using the specified route name and protocol.
         /// </summary>
@@ -266,5 +369,38 @@ namespace ChilliSource.Cloud.Web.MVC
             if (!String.IsNullOrEmpty(protocol)) url = url.Replace(urlHelper.RequestContext.HttpContext.Request.Url.Scheme, protocol);
             return url;
         }
+#else
+        /// <summary>
+        /// Generates a System.Uri for an action method by using the specified action name, controller name, route values and protocol or generates the System.Uri for the specified route values by using the specified route name and protocol.
+        /// </summary>
+        /// <param name="urlHelper">The specified System.Web.Mvc.UrlHelper.</param>
+        /// <param name="actionName">The name of the action method.</param>
+        /// <param name="controllerName">The name of the controller.</param>
+        /// <param name="areaName">The name of the area.</param>
+        /// <param name="routeName">The name of the route.</param>
+        /// <param name="id">The value of ID in the route values.</param>
+        /// <param name="routeValues">An object that contains the parameters for a route.</param>
+        /// <param name="protocol">The protocol for the URL, such as "http" or "https".</param>
+        /// <returns>A System.Uri.</returns>
+#if NET_4X
+        public static Uri DefaultUri(this UrlHelper urlHelper, string actionName, string controllerName = "", string areaName = null, string routeName = "", string id = null, object routeValues = null, string protocol = "")
+#else
+        public static Uri DefaultUri(this IUrlHelper urlHelper, string actionName, string controllerName = "", string areaName = null, string routeName = "", string id = null, object routeValues = null, string protocol = "")
+#endif        
+        {
+            return urlHelper.ParseUri(DefaultAction(urlHelper, actionName, controllerName, areaName, routeName, id, routeValues, protocol));
+        }
+
+        public static Uri ParseUri(this IUrlHelper urlHelper, string partialUrl)
+        {
+            if (Uri.IsWellFormedUriString(partialUrl, UriKind.Absolute))
+                return new Uri(partialUrl);
+
+            var request = urlHelper.ActionContext.HttpContext.Request;
+            var relativeUri = urlHelper.Content(partialUrl);
+            var uri = new Uri(new Uri(request.Scheme + "://" + request.Host.Value), relativeUri);
+            return uri;
+        }
+#endif
     }
 }

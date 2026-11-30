@@ -3,36 +3,27 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Web;
+
+#if NET_4X
 using System.Web.Mvc;
+#else
+using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.DataProtection;
+#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
     /// <summary>
-    /// Extension methods for System.Web.Mvc.MvcHtmlString.
+    /// Extension methods for System.Web.Mvc.IHtmlContent.
     /// </summary>
-    public static class MvcHtmlStringExtensions
-    {
-        /// <summary>
-        /// Creates a new HTML-encoded string by formatting the specified HTML-encoded string.
-        /// </summary>
-        /// <param name="value">The specified HTML-encoded string.</param>
-        /// <param name="format">A composite format string.</param>
-        /// <returns>An HTML-encoded string.</returns>
-        public static MvcHtmlString Format(this MvcHtmlString value, string format)
+    public static class IHtmlContentExtensions
+    {    
+        public static IHtmlContent AppendFormat(this IHtmlContent value, string format, params object[] args)
         {
-            return MvcHtmlString.Create(String.Format(format, value.ToHtmlString()));
-        }
-
-        /// <summary>
-        /// Creates a new HTML-encoded string by formatting the specified HTML-encoded string.
-        /// </summary>
-        /// <param name="value">The specified HTML-encoded string.</param>
-        /// <param name="format">A composite format string.</param>
-        /// <param name="args">An object array that contains zero or more objects to format.</param>
-        /// <returns>An HTML-encoded string.</returns>
-        public static MvcHtmlString Format(this MvcHtmlString value, string format, params object[] args)
-        {
-            return MvcHtmlString.Create(String.Format(format, args));
+            return value.Append(String.Format(format, args));
         }
 
         /// <summary>
@@ -41,9 +32,9 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="format">A composite format string.</param>
         /// <param name="values">An object array that contains zero or more objects to format.</param>
         /// <returns>An HTML-encoded string.</returns>
-        public static MvcHtmlString Format(string format, params object[] values)
+        public static IHtmlContent Format(string format, params object[] values)
         {
-            return MvcHtmlString.Create(String.Format(format, values));
+            return MvcHtmlStringCompatibility.Create(String.Format(format, values));
         }
     }
 }

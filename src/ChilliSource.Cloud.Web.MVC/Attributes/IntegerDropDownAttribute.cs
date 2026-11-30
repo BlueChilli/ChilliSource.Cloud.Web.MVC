@@ -3,7 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+
+#if NET_4X
 using System.Web.Mvc;
+#else
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -37,20 +45,24 @@ namespace ChilliSource.Cloud.Web.MVC
             Max = max;
         }
 
+#if NET_4X
         public void OnMetadataCreated(ModelMetadata metadata)
+#else
+        public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
+#endif 
         {
-            metadata.AdditionalValues["IntDropDownMin"] = Min;
-            metadata.AdditionalValues["IntDropDownMax"] = Max;
-            metadata.AdditionalValues["IntDropDownReverse"] = IsReverse;
+            metadata.AdditionalValues()["IntDropDownMin"] = Min;
+            metadata.AdditionalValues()["IntDropDownMax"] = Max;
+            metadata.AdditionalValues()["IntDropDownReverse"] = IsReverse;
         }
 
         public static IntegerDropDownAttribute ResolveAttribute(ModelMetadata metadata, MemberExpression member)
         {
             if (metadata.AdditionalValues.ContainsKey("IntDropDownMin"))
             {
-                int min = Convert.ToInt32(metadata.AdditionalValues["IntDropDownMin"]);
-                int max = Convert.ToInt32(metadata.AdditionalValues["IntDropDownMax"]);
-                bool reverse = Convert.ToBoolean(metadata.AdditionalValues["IntDropDownReverse"]);
+                int min = Convert.ToInt32(metadata.AdditionalValues()["IntDropDownMin"]);
+                int max = Convert.ToInt32(metadata.AdditionalValues()["IntDropDownMax"]);
+                bool reverse = Convert.ToBoolean(metadata.AdditionalValues()["IntDropDownReverse"]);
 
                 var yearRange = member.Member
                         .GetCustomAttributes(typeof(DateYearRangeAttribute), false)
