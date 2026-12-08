@@ -96,7 +96,10 @@ var isTeamCity = BuildSystem.TeamCity.IsRunningOnTeamCity;
 var isRunningOnUnix = IsRunningOnUnix();
 var isRunningOnWindows = IsRunningOnWindows();
 var teamCity = BuildSystem.TeamCity;
-var isAzurePipelines = BuildSystem.AzurePipelines.IsRunningOnAzurePipelines;
+// Cake reports a Microsoft-hosted agent (vmImage, which is what this pipeline uses) as
+// AzurePipelinesHosted, and only a self-hosted agent as AzurePipelines, so checking the
+// latter alone reports "none" on every build this pipeline actually runs.
+var isAzurePipelines = BuildSystem.IsRunningOnAzurePipelines || BuildSystem.IsRunningOnAzurePipelinesHosted;
 var isCI = isTeamCity || isAzurePipelines;
 
 // Branch ref. TeamCity publishes Git_Branch, Azure Pipelines publishes BUILD_SOURCEBRANCH.
