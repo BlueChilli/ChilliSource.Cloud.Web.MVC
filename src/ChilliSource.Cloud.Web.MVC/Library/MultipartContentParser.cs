@@ -1,5 +1,4 @@
-﻿#if !NET_4X
-/* 
+﻿/* 
 * Based on https://github.com/aspnet/AspNetCore.Docs/tree/master/aspnetcore/mvc/models/file-uploads/sample/FileUploadSample
 * License (MIT): https://github.com/aspnet/AspNetCore.Docs/blob/master/LICENSE-CODE
 */
@@ -200,4 +199,3 @@ namespace ChilliSource.Cloud.Web.MVC
         public Stream InputStream { get; }
     }
 }
-#endif

@@ -2,14 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 using ChilliSource.Cloud.Web;
 
 namespace ChilliSource.Cloud.Web.MVC

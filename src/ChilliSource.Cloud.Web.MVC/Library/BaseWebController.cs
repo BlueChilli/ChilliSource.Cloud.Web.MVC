@@ -5,71 +5,13 @@ using System.Diagnostics;
 using System.Net;
 using System.Threading.Tasks;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
-#if NET_4X
-    public class BaseWebController : AsyncController
-    {
-        protected override ITempDataProvider CreateTempDataProvider()
-        {
-            return new CookieTempDataProvider(useEncryption: true);
-        }
-
-        public BaseWebController() { }
-
-        public ViewNamingConvention ViewNamingConvention { get; set; }
-
-        [DebuggerNonUserCode]
-        public IServiceCallerSyntax<T> ServiceCall<T>(Func<ServiceResult<T>> action)
-        {
-            return (new ServiceCaller<T>(this)).SetAction(action);
-        }
-
-        [DebuggerNonUserCode]
-        public IServiceCallerSyntax<PagedList<T>> ServiceCall<T>(Func<PagedList<T>> action)
-        {
-            Func<ServiceResult<PagedList<T>>> wrappedAction = () => ServiceResult<PagedList<T>>.AsSuccess(action());
-
-            return (new ServiceCaller<PagedList<T>>(this)).SetAction(wrappedAction);
-        }
-
-        [DebuggerNonUserCode]
-        public IServiceCallerAsyncSyntax<T> ServiceCall<T>(Func<Task<ServiceResult<T>>> action)
-        {
-            return (new ServiceCallerAsync<T>(this)).SetAction(action);
-        }
-
-        [DebuggerNonUserCode]
-        public IServiceCallerAsyncSyntax<PagedList<T>> ServiceCall<T>(Func<Task<PagedList<T>>> action)
-        {
-            Func<Task<ServiceResult<PagedList<T>>>> wrappedAction = async () => ServiceResult<PagedList<T>>.AsSuccess(await action());
-
-            return (new ServiceCallerAsync<PagedList<T>>(this)).SetAction(wrappedAction);
-        }
-
-        //Exposing protected method internally
-        internal new ActionResult View(object model)
-        {
-            return base.View(model);
-        }
-
-        //Exposing protected method internally
-        internal new ActionResult View(string viewName, object model)
-        {
-            return base.View(viewName, model);
-        }
-    }
-
-#endif
 
     public static class ServiceCallerOptions
     {
@@ -104,12 +46,8 @@ namespace ChilliSource.Cloud.Web.MVC
 
         private Func<ServiceResult<T>, ActionResult> _onSuccess;
 
-#if NET_4X
-        private readonly BaseWebController _controller;
-#else
         private readonly Controller _controller;
 
-#endif
 
         private bool IgnoreModelState
         {
@@ -117,26 +55,6 @@ namespace ChilliSource.Cloud.Web.MVC
             set { _controller.HttpContext.Items["ServiceCaller_IsModelStateEvaluated"] = true; }
         }
 
-#if NET_4X
-        public ServiceCaller(BaseWebController controller)
-         {
-            _controller = controller;
-
-            //default action for success;
-            if (controller.ViewNamingConvention == ViewNamingConvention.Default)
-            {
-                this.OnServiceSuccess((response) => _controller.View(response.Result));
-            }
-            else if (controller.ViewNamingConvention == ViewNamingConvention.ControllerPrefix)
-            {
-                var viewname = controller.RouteData.Values["controller"].ToString() + controller.RouteData.Values["action"].ToString();
-                this.OnServiceSuccess((response) => _controller.View(viewname, response.Result));
-            }
-
-            //default action for failure;
-            _onFailure = _onSuccess;
-        }
-#else
         public ServiceCaller(Controller controller)
         {
             _controller = controller;
@@ -160,7 +78,6 @@ namespace ChilliSource.Cloud.Web.MVC
             //default action for failure;
             _onFailure = _onSuccess;
         }
-#endif
 
         [DebuggerNonUserCode]
         public ServiceCaller<T> SetAction(Func<ServiceResult<T>> action)
@@ -249,11 +166,7 @@ namespace ChilliSource.Cloud.Web.MVC
                 response.AddToModelState(_controller);
                 if (response.StatusCode == HttpStatusCode.NotFound)
                 {
-#if NET_4X
-                    return new HttpNotFoundResult(response.Error);
-#else
                     return _controller.NotFound(response.Error);
-#endif
 
                 }
                 this.IgnoreModelState = true;
@@ -344,11 +257,7 @@ namespace ChilliSource.Cloud.Web.MVC
 
         private Func<ServiceResult<T>, Task<ActionResult>> _onSuccess;
 
-#if NET_4X
-        private readonly BaseWebController _controller;
-#else
         private readonly Controller _controller;
-#endif
 
         private bool IgnoreModelState
         {
@@ -356,26 +265,6 @@ namespace ChilliSource.Cloud.Web.MVC
             set { _controller.HttpContext.Items["ServiceCaller_IsModelStateEvaluated"] = value; }
         }
 
-#if NET_4X
-        public ServiceCallerAsync(BaseWebController controller)
-        {
-            _controller = controller;
-
-            //default action for success;
-            if (controller.ViewNamingConvention == ViewNamingConvention.Default)
-            {
-                this.OnServiceSuccess((response) => Task.FromResult<ActionResult>(_controller.View(response.Result)));
-            }
-            else if (controller.ViewNamingConvention == ViewNamingConvention.ControllerPrefix)
-            {
-                var viewname = controller.RouteData.Values["controller"].ToString() + controller.RouteData.Values["action"].ToString();
-                this.OnServiceSuccess((response) => Task.FromResult<ActionResult>(_controller.View(viewname, response.Result)));
-            }
-
-            //default action for failure;
-            _onFailure = _onSuccess;
-        }
-#else
         public ServiceCallerAsync(Controller controller)
         {
             _controller = controller;
@@ -394,7 +283,6 @@ namespace ChilliSource.Cloud.Web.MVC
             //default action for failure;
             _onFailure = _onSuccess;
         }
-#endif
 
         [DebuggerNonUserCode]
         public ServiceCallerAsync<T> SetAction(Func<Task<ServiceResult<T>>> action)
@@ -483,11 +371,7 @@ namespace ChilliSource.Cloud.Web.MVC
                 response.AddToModelState(_controller);
                 if (response.StatusCode == HttpStatusCode.NotFound)
                 {
-#if NET_4X
-                    return new HttpNotFoundResult(response.Error);
-#else
                     return _controller.NotFound(response.Error);
-#endif
                 }
                 this.IgnoreModelState = true;
                 return await _onFailure(response);

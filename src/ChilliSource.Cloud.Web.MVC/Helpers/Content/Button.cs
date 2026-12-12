@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Routing;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +10,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -38,11 +33,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="iconClasses">The CSS icon class for the button element.</param>
         /// <param name="buttonAttributes">An object that contains the HTML attributes to set for the button element.</param>
         /// <returns>An HTML-encoded string for the button element.</returns>
-#if NET_4X
-        private static IHtmlContent Button(UrlHelper urlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = null, object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#else
         private static IHtmlContent Button(IUrlHelper urlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = null, object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#endif        
         {
             displayText = (displayText == String.Empty) ? actionName : displayText;
             TagBuilder tag = new TagBuilder("button");
@@ -91,11 +82,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="confirm">JavaScript function to confirm before from post.</param>
         /// <returns>An HTML-encoded string for the button element to post form.</returns>
         /// <remarks>Uses jquery.doPost.js</remarks>
-#if NET_4X
-        public static IHtmlContent ButtonPost<TModel>(this HtmlHelper<TModel> htmlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, string confirm = null)
-#else
         public static IHtmlContent ButtonPost<TModel>(this IHtmlHelper<TModel> htmlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, string confirm = null)
-#endif        
         {
             return ButtonPost(htmlHelper.GetUrlHelper(), actionName, controllerName, area, routeName, id, routeValues, displayText, buttonClasses, iconClasses, buttonAttributes, confirm);
         }
@@ -117,11 +104,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="confirm">JavaScript function to confirm before from post.</param>
         /// <returns>An HTML-encoded string for the button element to post form.</returns>
         /// <remarks>Uses jquery.doPost.js</remarks>
-#if NET_4X
-        public static IHtmlContent ButtonPost(UrlHelper urlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, string confirm = null)
-#else
         public static IHtmlContent ButtonPost(IUrlHelper urlHelper, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, string confirm = null)
-#endif        
         {
             displayText = (displayText == String.Empty) ? actionName : displayText;
             var href = urlHelper.DefaultAction(actionName, controllerName, area, routeName, id, routeValues);
@@ -150,11 +133,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="iconClasses">The CSS icon class for the button element.</param>
         /// <param name="buttonAttributes">An object that contains the HTML attributes to set for the button element.</param>
         /// <returns>An HTML-encoded string for the disabled button element.</returns>
-#if NET_4X
-        public static IHtmlContent ButtonDisabled<TModel>(this HtmlHelper<TModel> htmlHelper, string displayText, string helpText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#else
         public static IHtmlContent ButtonDisabled<TModel>(this IHtmlHelper<TModel> htmlHelper, string displayText, string helpText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#endif        
         {
             return ButtonDisabled(htmlHelper.GetUrlHelper(), displayText, helpText, buttonClasses, iconClasses, buttonAttributes);
         }
@@ -169,11 +148,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="iconClasses">The CSS icon class for the button element.</param>
         /// <param name="buttonAttributes">An object that contains the HTML attributes to set for the button element.</param>
         /// <returns>An HTML-encoded string for the disabled button element.</returns>
-#if NET_4X
-        public static IHtmlContent ButtonDisabled(UrlHelper urlHelper, string displayText, string helpText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#else
         public static IHtmlContent ButtonDisabled(IUrlHelper urlHelper, string displayText, string helpText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null)
-#endif        
         {
             var attributes = RouteValueDictionaryHelper.CreateFromHtmlAttributes(buttonAttributes);
 
@@ -212,11 +187,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="dynamicData">The data to submit for HTTP request in JSON format.</param>
         /// <param name="callbackJs">JavaScript function to execute after Ajax asynchronous request succeeded.</param>
         /// <returns>An HTML-encoded string for the button element to perform Ajax asynchronous request.</returns>
-#if NET_4X
-        public static IHtmlContent ButtonAjax<TModel>(this HtmlHelper<TModel> htmlHelper, string target, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, bool post = false, string dynamicData = "", string callbackJs = "")
-#else
         public static IHtmlContent ButtonAjax<TModel>(this IHtmlHelper<TModel> htmlHelper, string target, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, bool post = false, string dynamicData = "", string callbackJs = "")
-#endif        
         {
             return ButtonAjax(htmlHelper.GetUrlHelper(), target, actionName, controllerName, area, routeName, id, routeValues, displayText, buttonClasses, iconClasses, buttonAttributes, post, dynamicData, callbackJs);
         }
@@ -240,11 +211,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="dynamicData">The data to submit for HTTP request in JSON format.</param>
         /// <param name="callbackJs">JavaScript function to execute after Ajax asynchronous request succeeded.</param>
         /// <returns>An HTML-encoded string for the button element to perform Ajax asynchronous request.</returns>
-#if NET_4X
-        public static IHtmlContent ButtonAjax(UrlHelper urlHelper, string target, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, bool post = false, string dynamicData = "", string callbackJs= "")
-#else
         public static IHtmlContent ButtonAjax(IUrlHelper urlHelper, string target, string actionName, string controllerName = "", string area = "", string routeName = "", string id = "", object routeValues = null, string displayText = "", string buttonClasses = "", string iconClasses = "", object buttonAttributes = null, bool post = false, string dynamicData = "", string callbackJs = "")
-#endif        
         {
             callbackJs = !String.IsNullOrEmpty(callbackJs) ? callbackJs.Trim() : String.Empty;
             callbackJs = (callbackJs.Length > 0 && !callbackJs.EndsWith(";")) ? String.Concat(callbackJs, ";") : callbackJs;

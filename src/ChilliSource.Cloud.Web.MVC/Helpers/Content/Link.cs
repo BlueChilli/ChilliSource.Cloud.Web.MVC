@@ -4,16 +4,11 @@ using ChilliSource.Cloud.Web;
 using System;
 using System.Web;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Routing;
-#else
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -39,11 +34,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="hostName">The host name for the link.</param>
         /// <param name="fragment">A URL fragment identifier (#).</param>
         /// <returns>An HTML-encoded string for the link element.</returns>
-#if NET_4X
-        public static IHtmlContent Link(UrlHelper urlHelper, string actionName = "", string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string hostName = "", string fragment = "")
-#else
         public static IHtmlContent Link(IUrlHelper urlHelper, string actionName = "", string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string hostName = "", string fragment = "")
-#endif        
         {
             displayText = String.IsNullOrEmpty(displayText) ? actionName.SplitByUppercase() : displayText;
             TagBuilder tag = new TagBuilder("a");
@@ -66,9 +57,6 @@ namespace ChilliSource.Cloud.Web.MVC
 
             if (attributes["onclick"] == null)
             {
-#if NET_4X
-                var href = urlHelper.DefaultAction(actionName, controllerName, area, routeName, id, routeValues, hostName: hostName, fragment: fragment);
-#else
                 var routeDict = new RouteValueDictionary(routeValues);
                 if (!String.IsNullOrEmpty(area))
                 {
@@ -88,7 +76,6 @@ namespace ChilliSource.Cloud.Web.MVC
                     Fragment = fragment,
                     Protocol = urlHelper.ActionContext.HttpContext.Request.Scheme
                 });
-#endif
 
                 tag.MergeAttribute("href", href);
             }
@@ -106,11 +93,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="iconClasses">The CSS icon class for the link element.</param>
         /// <param name="linkAttributes">An object that contains the HTML attributes to set for the link element.</param>
         /// <returns>The link or if url is empty or null the displayText is emitted as the result.</returns>
-#if NET_4X
-        public static IHtmlContent LinkExternal(this HtmlHelper html, string absoluteUrl, string displayText, string linkClasses = "", string iconClasses = "", object linkAttributes = null)
-#else
         public static IHtmlContent LinkExternal(this IHtmlHelper html, string absoluteUrl, string displayText, string linkClasses = "", string iconClasses = "", object linkAttributes = null)
-#endif        
         {
             if (String.IsNullOrEmpty(absoluteUrl)) return MvcHtmlStringCompatibility.Create(displayText);
 
@@ -158,11 +141,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="confirmFunction">JavaScript function to confirm before from post.</param>
         /// <returns>An HTML-encoded string for the link element to post form.</returns>
         /// <remarks>Uses jquery.doPost.js</remarks>
-#if NET_4X
-        public static IHtmlContent LinkPost<TModel>(this HtmlHelper<TModel> htmlHelper, string actionName, string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string confirmFunction = "")
-#else
         public static IHtmlContent LinkPost<TModel>(this IHtmlHelper<TModel> htmlHelper, string actionName, string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string confirmFunction = "")
-#endif        
         {
             var urlHelper = htmlHelper.GetUrlHelper();
             return LinkPost(urlHelper, actionName, controllerName, area, routeName, id, routeValues, displayText, linkClasses, iconClasses, linkAttributes, confirmFunction);
@@ -185,11 +164,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="confirmFunction">JavaScript function to confirm before from post.</param>
         /// <returns>An HTML-encoded string for the link element to post form.</returns>
         /// <remarks>Uses jquery.doPost.js</remarks>
-#if NET_4X
-        public static IHtmlContent LinkPost(UrlHelper urlHelper, string actionName = "", string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string confirmFunction = "")
-#else
         public static IHtmlContent LinkPost(IUrlHelper urlHelper, string actionName = "", string controllerName = "", string area = null, string routeName = "", string id = "", object routeValues = null, string displayText = "", string linkClasses = "", string iconClasses = "", object linkAttributes = null, string confirmFunction = "")
-#endif        
         {
             var href = urlHelper.DefaultAction(actionName, controllerName, area, routeName);
 

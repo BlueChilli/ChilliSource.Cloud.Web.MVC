@@ -5,55 +5,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Mvc.Html;
-#else
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
     public static partial class TemplateHelper
     {
         #region Container Template
-#if NET_4X
-
-        private static FieldTemplateContent CreateTemplateContent(HtmlHelper html, ITemplatePathProvider template, object model)
-        {
-            var content = html.Partial($"{template.ViewPath}", model).AsHtmlContent();
-
-            return new FieldTemplateContent(content);
-        }
-
-        public static IHtmlContent Template(this HtmlHelper html, ITemplatePathProvider template, object model = null)
-        {
-            return html.Partial($"{template.ViewPath}", model).AsHtmlContent();
-        }
-
-        public static IDisposable ContainerTemplate(this HtmlHelper html, ITemplatePathProvider template, object model = null)
-        {
-            var templateContent = CreateTemplateContent(html, template, model);
-
-            return new DisposableWrapper(
-                () => html.ViewContext.Writer.Write(templateContent.BeginContent().ToHtmlString()),
-                () => html.ViewContext.Writer.Write(templateContent.EndContent().ToHtmlString()));
-        }
-
-        public static IHtmlContent ContainerTemplateBegin(HtmlHelper html, ITemplatePathProvider template, object model)
-        {
-            return CreateTemplateContent(html, template, model).BeginContent();
-        }
-
-        public static IHtmlContent ContainerTemplateEnd(HtmlHelper html, ITemplatePathProvider template, object model)
-        {
-            return CreateTemplateContent(html, template, model).EndContent();
-        }
-
-#else
         private static async Task<FieldTemplateContent> CreateTemplateContentAsync(this IHtmlHelper html, ITemplatePathProvider template, object model)
         {
             var content = await html.PartialAsync($"{template.ViewPath}", model);
@@ -82,7 +43,6 @@ namespace ChilliSource.Cloud.Web.MVC
         {
             return (await CreateTemplateContentAsync(html, template, model)).EndContent();
         }
-#endif
         #endregion
     }
 
@@ -95,9 +55,6 @@ namespace ChilliSource.Cloud.Web.MVC
 
         internal FieldTemplateContent(IHtmlContent content)
         {
-#if NET_4X
-            var htmlContentStr = content.ToHtmlString();
-#else
             var sb = new StringBuilder();
             using (var writer = new StringWriter(sb))
             {
@@ -105,7 +62,6 @@ namespace ChilliSource.Cloud.Web.MVC
             }
 
             var htmlContentStr = sb.ToString();
-#endif
 
             this.ContentLength = htmlContentStr.Length;
 
@@ -133,33 +89,6 @@ namespace ChilliSource.Cloud.Web.MVC
         }
     }
 
-#if NET_4X
-    internal class FieldTemplateHtmlContent : IHtmlContent
-    {
-        FieldTemplateContent _templateContent;
-        IHtmlContent _innerContent;
-
-        public FieldTemplateHtmlContent(FieldTemplateContent templateContent, IHtmlContent innerContent)
-        {
-            _templateContent = templateContent;
-            _innerContent = innerContent;
-        }
-
-        public string ToHtmlString()
-        {
-            var sb = new StringBuilder(capacity: _templateContent.ContentLength);
-            using (var writer = new StringWriter(sb))
-            {
-                writer.Write(_templateContent.BeginContent().ToHtmlString());
-                writer.Write(_innerContent.ToHtmlString());
-                writer.Write(_templateContent.EndContent().ToHtmlString());
-                writer.Flush();
-            }
-
-            return sb.ToString();
-        }
-    }
-#else
     internal class FieldTemplateHtmlContent : IHtmlContent
     {
         FieldTemplateContent _templateContent;
@@ -178,5 +107,4 @@ namespace ChilliSource.Cloud.Web.MVC
             _templateContent.EndContent().WriteTo(writer, encoder);
         }
     }
-#endif
 }

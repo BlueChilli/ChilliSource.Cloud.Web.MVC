@@ -4,16 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Routing;
-#else
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -40,11 +35,7 @@ namespace ChilliSource.Cloud.Web.MVC
                 result = new RouteValueDictionary(htmlAttributes as IDictionary<string, object>);
             else
             {
-#if NET_4X
-                result = HtmlHelper.AnonymousObjectToHtmlAttributes(htmlAttributes);
-#else
                 result = new RouteValueDictionary(HtmlHelper.AnonymousObjectToHtmlAttributes(htmlAttributes));
-#endif
             }
 
             result = result ?? new RouteValueDictionary();

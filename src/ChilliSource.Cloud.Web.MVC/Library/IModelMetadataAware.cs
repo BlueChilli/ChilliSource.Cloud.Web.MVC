@@ -1,20 +1,4 @@
-﻿#if NET_4X
-using System;
-using System.Collections.Generic;
-using System.Web.Mvc;
-
-namespace ChilliSource.Cloud.Web.MVC
-{
-    internal static class MetadataAwareCompatibility
-    {
-        public static IDictionary<string, object> AdditionalValues(this ModelMetadata metadata)
-        {
-            return metadata.AdditionalValues;
-        }
-    }
-}
-#else
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using System;
 using System.Collections.Generic;
@@ -59,4 +43,3 @@ namespace ChilliSource.Cloud.Web.MVC
         }
     }
 }
-#endif

@@ -10,12 +10,6 @@ using System.Reflection;
 using System.ComponentModel.DataAnnotations;
 using ChilliSource.Cloud.Core;
 
-#if NET_4X
-using System.Web;
-using System.Web.Mvc;
-using System.Web.Routing;
-using System.Web.Mvc.Html;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -24,10 +18,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
-#endif
-#if NETSTANDARD2_0
-using Microsoft.AspNetCore.Mvc.ViewFeatures.Internal;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -277,21 +267,13 @@ namespace ChilliSource.Cloud.Web.MVC
     {
         object HtmlAttributes { get; set; }
 
-#if NET_4X
-        IFieldInnerTemplateModel CreateFieldInnerTemplateModel<TModel, TValue>(HtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression);               
-#else
         IFieldInnerTemplateModel CreateFieldInnerTemplateModel<TModel, TValue>(IHtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression);
-#endif
 
         IFieldInnerTemplateModel ProcessInnerField(IFieldInnerTemplateModel templateModel);
 
         IFieldInnerTemplateModel PostProcessInnerField(IFieldInnerTemplateModel templateModel);
 
-#if NET_4X
-        IHtmlContent Render(HtmlHelper htmlHelper, IFieldInnerTemplateModel templateModel);
-#else
         Task<IHtmlContent> RenderAsync(IHtmlHelper htmlHelper, IFieldInnerTemplateModel templateModel);
-#endif
     }
 
     public abstract class FieldTemplateOptionsBase : IFieldTemplateOptions
@@ -313,24 +295,12 @@ namespace ChilliSource.Cloud.Web.MVC
         public bool AutoWireUpJavascript { get; set; }
 
         public string[] Roles { get; set; }
-#if NET_4X
-        public virtual IFieldInnerTemplateModel CreateFieldInnerTemplateModel<TModel, TValue>(HtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression)
-        {
-            ModelMetadata metadata = ModelMetadata.FromLambdaExpression(expression, html.ViewData);
-            object model = metadata.Model;
-#else
         public virtual IFieldInnerTemplateModel CreateFieldInnerTemplateModel<TModel, TValue>(IHtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression)
         {
-#if NETSTANDARD2_0
-
-            var explorer = ExpressionMetadataProvider.FromLambdaExpression(expression, html.ViewData, html.MetadataProvider);
-#else
             var expressionProvider = new ModelExpressionProvider(html.MetadataProvider);
             var explorer = expressionProvider.CreateModelExpression(html.ViewData, expression).ModelExplorer;
-#endif
             ModelMetadata metadata = explorer.Metadata;
             object model = explorer.Model;
-#endif
 
             var member = expression.Body as MemberExpression;
             var name = html.NameFor(expression).ToString();
@@ -339,11 +309,7 @@ namespace ChilliSource.Cloud.Web.MVC
             if (html.ViewContext.ViewData.ModelState.ContainsKey(name))
             {
                 var kvp = html.ViewContext.ViewData.ModelState[name];
-#if NET_4X
-                attemptedValue = kvp.Value?.AttemptedValue;
-#else
                 attemptedValue = kvp.AttemptedValue;
-#endif
             }
 
             var attributes = RouteValueDictionaryHelper.CreateFromHtmlAttributes(this.HtmlAttributes);
@@ -355,13 +321,9 @@ namespace ChilliSource.Cloud.Web.MVC
             }
             dataId = dataId ?? html.IdFor(expression).ToString();
 
-#if NET_4X
-            var validationAttributes = new RouteValueDictionary(html.GetUnobtrusiveValidationAttributes(name, metadata));
-#else
             var validator = html.ViewContext.HttpContext.RequestServices.GetService<ValidationHtmlAttributeProvider>();
             var validationAttributes = new Dictionary<string, string>();
             validator?.AddAndTrackValidationAttributes(html.ViewContext, explorer, name, validationAttributes);
-#endif
             attributes.Merge(validationAttributes);
 
             var innerMetadata = new FieldInnerTemplateMetadata(metadata, model, member, typeof(TValue));
@@ -395,19 +357,11 @@ namespace ChilliSource.Cloud.Web.MVC
             return templateModel;
         }
 
-#if NET_4X
-        public virtual IHtmlContent Render(HtmlHelper htmlHelper, IFieldInnerTemplateModel templateModel)
-        {
-            var partialPath = this.GetViewPath();
-            return htmlHelper.Partial(partialPath, templateModel).AsHtmlContent();
-        }
-#else
         public virtual Task<IHtmlContent> RenderAsync(IHtmlHelper htmlHelper, IFieldInnerTemplateModel templateModel)
         {
             var partialPath = this.GetViewPath();
             return htmlHelper.PartialAsync(partialPath, templateModel);
         }
-#endif
 
         public abstract string GetViewPath();
     }

@@ -1,7 +1,4 @@
-﻿#if NET_4X
-#else
-
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using System;
 using System.ComponentModel.DataAnnotations;
 
@@ -67,4 +64,3 @@ namespace ChilliSource.Cloud.Web.MVC
         //}
     }
 }
-#endif

@@ -1,6 +1,4 @@
-﻿#if NET_4X
-#else
-using ChilliSource.Cloud.Web;
+﻿using ChilliSource.Cloud.Web;
 using ChilliSource.Core.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -51,5 +49,4 @@ namespace ChilliSource.Cloud.Web.MVC
         }
     }
 }
-#endif
 

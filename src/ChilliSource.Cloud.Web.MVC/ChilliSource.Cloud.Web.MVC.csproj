@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ChilliSource.Cloud.ImageSharp" Version="2.0.0" />
-    <PackageReference Include="ChilliSource.Cloud.Web" Version="2.0.0-alpha0051" />
+    <PackageReference Include="ChilliSource.Cloud.ImageSharp" Version="2.0.1-alpha0001" />
+    <PackageReference Include="ChilliSource.Cloud.Web" Version="2.0.0-alpha0052" />
   </ItemGroup>
 
 </Project>

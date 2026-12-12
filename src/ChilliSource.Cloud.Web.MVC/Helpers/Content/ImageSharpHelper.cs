@@ -1,5 +1,4 @@
-﻿#if !NET_4X
-using ChilliSource.Core.Extensions;
+﻿using ChilliSource.Core.Extensions;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -325,4 +324,3 @@ namespace ChilliSource.Cloud.Web.MVC
     }
     #endregion
 }
-#endif

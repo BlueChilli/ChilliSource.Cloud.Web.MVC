@@ -1,5 +1,4 @@
-﻿#if !NET_4X
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,4 +27,3 @@ namespace ChilliSource.Cloud.Web.MVC.ModelBinding
         }
     }
 }
-#endif

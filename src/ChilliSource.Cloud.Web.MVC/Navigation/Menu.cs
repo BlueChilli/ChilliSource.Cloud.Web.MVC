@@ -9,11 +9,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using EnumHelper = ChilliSource.Core.Extensions.EnumHelper;
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Mvc.Html;
-using System.Web.Routing;
-#else
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -21,7 +16,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -161,11 +155,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="menuNode">The menu node to get the form Id, action and controller.</param>
         /// <param name="htmlAttributes">The specified html attribute object.</param>
         /// <returns>An instance of MvcForm object.</returns>
-#if NET_4X
-        public static MvcForm BeginForm<TModel>(this HtmlHelper<TModel> htmlHelper, MenuNode menuNode, object htmlAttributes = null)
-#else
         public static MvcForm BeginForm<TModel>(this IHtmlHelper<TModel> htmlHelper, MenuNode menuNode, object htmlAttributes = null)
-#endif        
         {
             var attributes = RouteValueDictionaryHelper.CreateFromHtmlAttributes(htmlAttributes);
             if (!attributes.ContainsKey("id")) attributes["id"] = menuNode.GetIdAs(MenuIdType.Form).ToCssClass();
@@ -180,69 +170,8 @@ namespace ChilliSource.Cloud.Web.MVC
             return htmlHelper.BeginForm(menuNode.Action, menuNode.Controller, method, attributes);
         }
 
-#if NET_4X
-        /// <summary>
-        /// Invokes the specified child action method with the specified parameters and returns the result as an HTML string.
-        /// </summary>
-        /// <typeparam name="TModel">The type of the model.</typeparam>
-        /// <param name="htmlHelper">The HTML helper instance that this method extends.</param>
-        /// <param name="menuNode">The menu node to get the form Id, action and controller from.</param>
-        /// <param name="routeValues">An object that contains the parameters for a route used to generate the action.</param>
-        /// <returns>HTML string for the action.</returns>
-        public static IHtmlContent Action<TModel>(this HtmlHelper<TModel> htmlHelper, MenuNode menuNode, object routeValues = null)
-        {
-            return htmlHelper.Action(menuNode.Action, menuNode.Controller, routeValues).AsHtmlContent();
-        }
-
-        /// <summary>
-        /// Returns HTML string for the Menu element.
-        /// </summary>
-        /// <param name="htmlHelper">The HTML helper instance that this method extends.</param>
-        /// <param name="menuNode">The menu node to get the ViewData.</param>
-        /// <param name="templateName">The template.</param>
-        /// <returns>HTML string for the Menu element.</returns>
-        public static IHtmlContent Menu(this HtmlHelper htmlHelper, MenuNode menuNode, string templateName)
-        {
-            return CreateHtmlHelperForModel(htmlHelper, menuNode)
-                    .DisplayFor(m => menuNode, templateName).AsHtmlContent();
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the HtmlHelper class.
-        /// </summary>
-        /// <typeparam name="TModel">The type of the model.</typeparam>
-        /// <param name="htmlHelper">The HTML helper instance that this method extends.</param>
-        /// <param name="model">The model.</param>
-        /// <returns>An instance of the System.Web.Mvc.HtmlHelper.<TModel></returns>
-        public static HtmlHelper<TModel> CreateHtmlHelperForModel<TModel>(HtmlHelper htmlHelper, TModel model)
-        {
-            return new HtmlHelper<TModel>(htmlHelper.ViewContext, new ViewDataContainer<TModel>(model));
-        }
-#endif
     }
 
-#if NET_4X
-    /// <summary>
-    /// Encapsulates the model's view data dictionary.
-    /// </summary>
-    /// <typeparam name="TModel">The type of the model.</typeparam>
-    internal class ViewDataContainer<TModel> : IViewDataContainer
-    {
-        /// <summary>
-        /// Initializes a new instance of the ViewDataContainer class by using the specified model.
-        /// </summary>
-        /// <param name="model">The model.</param>
-        public ViewDataContainer(TModel model)
-        {
-            ViewData = new ViewDataDictionary<TModel>(model);
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the ViewDataDictionary class by using the specified model.
-        /// </summary>
-        public ViewDataDictionary ViewData { get; set; }
-    }
-#endif
 
     /// <summary>
     /// An enumeration of menu type.

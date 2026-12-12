@@ -6,13 +6,9 @@ using System.Text;
 using System.Web;
 using ChilliSource.Core.Extensions;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -20,11 +16,7 @@ namespace ChilliSource.Cloud.Web.MVC
     /// Validates the Max size for uploaded files. This must be applied on HttpPostedFileBase fields.
     /// </summary>
     public class FileMaxSizeAttribute : ValidationAttribute
-#if NET_4X
-        , IClientValidatable
-#else
         , IClientModelValidator
-#endif
     {
         public FileMaxSizeAttribute(long maxSizeinBytes)
         {
@@ -58,29 +50,6 @@ namespace ChilliSource.Cloud.Web.MVC
             return "0 Bytes";
         }
 
-#if NET_4X
-        public override bool IsValid(object value)
-        {
-            var file = value as HttpPostedFileBase;
-            if (file != null)
-            {
-                return file.ContentLength < MaxSize;
-            }
-
-            return true;
-        }
-
-        public IEnumerable<ModelClientValidationRule> GetClientValidationRules(ModelMetadata metadata, ControllerContext context)
-        {
-            var rule = new ModelClientValidationRule
-            {
-                ErrorMessage = FormatErrorMessage(metadata.DisplayName),
-                ValidationType = "filemaxsize"
-            };
-            rule.ValidationParameters["filemaxsize"] = MaxSize;
-            yield return rule;
-        }
-#else
         public override bool IsValid(object value)
         {
             var file = value as IFormFile;
@@ -98,6 +67,5 @@ namespace ChilliSource.Cloud.Web.MVC
             context.Attributes.AddOrSkipIfExists("data-val-filemaxsize", FormatErrorMessage(context.ModelMetadata.DisplayName));
             context.Attributes.AddOrSkipIfExists("data-val-filemaxsize-filemaxsize", this.MaxSize.ToString());
         }
-#endif     
     }
 }

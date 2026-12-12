@@ -1,5 +1,4 @@
-﻿#if !NET_4X
-using ChilliSource.Cloud.Core;
+﻿using ChilliSource.Cloud.Core;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -40,4 +39,3 @@ namespace ChilliSource.Cloud.Web.MVC
         }
     }
 }
-#endif

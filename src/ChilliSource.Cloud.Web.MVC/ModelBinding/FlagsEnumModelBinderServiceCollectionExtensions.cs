@@ -1,5 +1,4 @@
-﻿#if !NET_4X
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.Extensions.DependencyInjection;
@@ -103,4 +102,3 @@ namespace ChilliSource.Cloud.Web.MVC.ModelBinding
 		}
 	}
 }
-#endif

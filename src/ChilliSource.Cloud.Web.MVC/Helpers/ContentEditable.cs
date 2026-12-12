@@ -6,20 +6,12 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Mvc.Html;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
-#if NETSTANDARD2_0
-using Microsoft.AspNetCore.Mvc.ViewFeatures.Internal;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -39,24 +31,12 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <param name="htmlAttributes">An object that contains the HTML attributes.</param>
         /// <returns>Returns an tag (eg H2) setup as an content editable field, with a hidden field that contains the value to be submitted</returns>
         [Obsolete("No field template replacement at this point")]
-#if NET_4X
-        public static IHtmlContent ContentEditableFor<TModel, TValue>(this HtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression, string tag, string placeholder = "", string charactersLeftSelector = null, object htmlAttributes = null)
-        {            
-            ModelMetadata metadata = ModelMetadata.FromLambdaExpression(expression, html.ViewData);
-            object model = metadata.Model;
-#else
         public static IHtmlContent ContentEditableFor<TModel, TValue>(this IHtmlHelper<TModel> html, Expression<Func<TModel, TValue>> expression, string tag, string placeholder = "", string charactersLeftSelector = null, object htmlAttributes = null)
         {
-#if NETSTANDARD2_0
-
-            var explorer = ExpressionMetadataProvider.FromLambdaExpression(expression, html.ViewData, html.MetadataProvider);
-#else
             var expressionProvider = new ModelExpressionProvider(html.MetadataProvider);
             var explorer = expressionProvider.CreateModelExpression(html.ViewData, expression).ModelExplorer;
-#endif
             ModelMetadata metadata = explorer.Metadata;
             object model = explorer.Model;
-#endif
 
             var member = expression.Body as MemberExpression;
 

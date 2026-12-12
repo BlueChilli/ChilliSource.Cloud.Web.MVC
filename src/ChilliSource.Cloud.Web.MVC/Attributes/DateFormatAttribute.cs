@@ -45,11 +45,7 @@ namespace ChilliSource.Cloud.Web.MVC
             ShowMinute = false;
         }
 
-#if NET_4X
-        public void OnMetadataCreated(ModelMetadata metadata)
-#else
         public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
-#endif
         {
             metadata.AdditionalValues()["DateShowDay"] = ShowDay;
             metadata.AdditionalValues()["DateShowMonth"] = ShowMonth;

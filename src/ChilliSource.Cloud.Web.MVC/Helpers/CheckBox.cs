@@ -1,5 +1,4 @@
-﻿
-using ChilliSource.Core.Extensions;
+﻿using ChilliSource.Core.Extensions;
 using ChilliSource.Cloud.Core;
 using System;
 using System.Collections.Generic;
@@ -9,20 +8,12 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Web;
 
-#if NET_4X
-using System.Web.Mvc;
-using System.Web.Mvc.Html;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
-#if NETSTANDARD2_0
-using Microsoft.AspNetCore.Mvc.ViewFeatures.Internal;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -39,24 +30,12 @@ namespace ChilliSource.Cloud.Web.MVC
         /// <returns>An HTML string for checkboxes for enumeration values with flag attribute.</returns>
         [Obsolete("no field template replace as of yet")]
 
-#if NET_4X
-        public static IHtmlContent CheckBoxForFlagEnum<TModel, TProperty>(this HtmlHelper<TModel> htmlHelper, Expression<Func<TModel, TProperty>> expression, object htmlAttributes = null)
-        {
-            ModelMetadata metadata = ModelMetadata.FromLambdaExpression(expression, htmlHelper.ViewData);
-            object model = metadata.Model;
-#else
         public static IHtmlContent CheckBoxForFlagEnum<TModel, TProperty>(this IHtmlHelper<TModel> htmlHelper, Expression<Func<TModel, TProperty>> expression, object htmlAttributes = null)
         {
-#if NETSTANDARD2_0
-
-            var explorer = ExpressionMetadataProvider.FromLambdaExpression(expression, htmlHelper.ViewData, htmlHelper.MetadataProvider);
-#else
             var expressionProvider = new ModelExpressionProvider(htmlHelper.MetadataProvider);
             var explorer = expressionProvider.CreateModelExpression(htmlHelper.ViewData, expression).ModelExplorer;
-#endif
             ModelMetadata metadata = explorer.Metadata;
             object model = explorer.Model;
-#endif
             Type enumModelType = metadata.ModelType;
 
             // Check to make sure this is an enum.

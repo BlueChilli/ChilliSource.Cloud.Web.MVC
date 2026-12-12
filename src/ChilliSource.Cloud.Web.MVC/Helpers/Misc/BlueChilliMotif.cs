@@ -1,15 +1,11 @@
 ﻿using System.Text;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC.Misc
 {
@@ -46,11 +42,7 @@ namespace ChilliSource.Cloud.Web.MVC.Misc
         /// </summary>
         /// <param name="html">The System.Web.Mvc.HtmlHelper instance that this method extends.</param>
         /// <returns>An HTML-encoded string.</returns>
-#if NET_4X
-        public static IHtmlContent BlueChilliAsciiMotif(this HtmlHelper html)
-#else
         public static IHtmlContent BlueChilliAsciiMotif(this IHtmlHelper html)
-#endif
         {
             return bcHtmlContent;
         }

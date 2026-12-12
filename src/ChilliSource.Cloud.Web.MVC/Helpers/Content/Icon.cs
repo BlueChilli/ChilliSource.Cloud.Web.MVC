@@ -4,12 +4,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Html;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -25,11 +21,7 @@ namespace ChilliSource.Cloud.Web.MVC
         /// </param>
         /// <param name="size">The file size defined by IconFileTypeSize</param>
         /// <returns>An HTML string for the icon element.</returns>
-#if NET_4X
-        public static IHtmlContent IconFileType(this HtmlHelper html, string filename, IconFileTypeSize size = IconFileTypeSize.Medium)
-#else
         public static IHtmlContent IconFileType(this IHtmlHelper html, string filename, IconFileTypeSize size = IconFileTypeSize.Medium)
-#endif        
         {
             var format = @"<i class=""icon-file-{0}{1}""></i>";
             var ext = Path.GetExtension(filename).TrimStart('.').ToLower();

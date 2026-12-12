@@ -4,15 +4,11 @@ using System.ComponentModel;
 using System.Linq;
 using System.Web;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.DataProtection;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -35,6 +31,14 @@ namespace ChilliSource.Cloud.Web.MVC
         public static IHtmlContent Format(string format, params object[] values)
         {
             return MvcHtmlStringCompatibility.Create(String.Format(format, values));
+        }
+
+        /// <summary>
+        /// Convert a standard string into a htmlstring for rendering in a view
+        /// </summary>
+        public static HtmlString ToHtmlString(this string value)
+        {
+            return new HtmlString(value);
         }
     }
 }

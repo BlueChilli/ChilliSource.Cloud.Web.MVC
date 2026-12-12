@@ -5,30 +5,14 @@ using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
 
-#if NET_4X
-using System.Linq;
-using System.Web.Mvc;
-using System.Web.Routing;
-#else
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Routing;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
     public static class AttributeExtensions
     {
 
-#if NET_4X
-        public static IHtmlContent ToAttributeHtmlContent(this RouteValueDictionary dictionary)
-        {
-            var stringValue = String.Join(" ", dictionary.Keys.Select(
-                                key => String.Format("{0}=\"{1}\"", key,
-                                dictionary[key])));
-
-            return MvcHtmlStringCompatibility.Create(stringValue);
-        }
-#else
         public static IHtmlContent ToAttributeHtmlContent(this RouteValueDictionary dictionary)
         {
             return new DictionaryAttributeHtmlContent<string, object>(dictionary);
@@ -89,6 +73,5 @@ namespace ChilliSource.Cloud.Web.MVC
                 }
             }
         }
-#endif
     }
 }

@@ -4,14 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if NET_4X
-using System.Web.Mvc;
-#else
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-#endif
 
 namespace ChilliSource.Cloud.Web.MVC
 {
@@ -28,11 +24,7 @@ namespace ChilliSource.Cloud.Web.MVC
         public string Text { get; set; }
         public string[] Texts { get; set; }
 
-#if NET_4X
-        public void OnMetadataCreated(ModelMetadata metadata)
-#else
         public void GetDisplayMetadata(DisplayMetadataProviderContext metadata)
-#endif
         {
             if (EnumValue != null || EnumValues != null)
             {
